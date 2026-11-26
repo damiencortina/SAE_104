@@ -193,6 +193,22 @@ def delete_annonce():
         get_db().commit()
     return redirect('/annonces/show')
 
+@app.route('/annonce/etat/1', methods=['GET'])
+def annonce_etat_1():
+    cursor = get_db().cursor()
+    cursor.execute('''
+                   SELECT AVG(prix_produit) as prix_moyen, vente.date_vente
+                   FROM annonce
+                            JOIN vente ON vente.id_vente = annonce.vente_id
+                            JOIN point_de_vente ON point_de_vente.id_point_de_vente = vente.point_de_vente_id
+                   WHERE produit_id = %s
+                   GROUP BY vente.id_vente
+                   ORDER BY vente.date_vente;
+                   ''', (1))
+    datas = cursor.fetchall()
+    return render_template('annonce/etat1.html', labels=[data["date_vente"] for data in datas], datas=[float(data["prix_moyen"]) for data in datas])
+
+
 # === ANNONCE === #
 
 
