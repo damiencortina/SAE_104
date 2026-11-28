@@ -1,25 +1,32 @@
-#! /usr/bin/python
-# -*- coding:utf-8 -*-
-from flask import Flask, request, render_template, redirect, flash, session, g
-import pymysql.cursors
+import datetime
+
+from flask import Flask, request, render_template, redirect, flash
 
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.secret_key = 'une cle(token) : grain de sel(any random string)'
 
+from flask import session, g
+import pymysql.cursors
 
 def get_db():
     if 'db' not in g:
-        g.db = pymysql.connect(
-            host="serveurmysql.iut-bm.univ-fcomte.fr",
-            user="nfaouz",
+        g.db =  pymysql.connect(
+            host="serveurmysql.iut-bm.univ-fcomte.fr",  # localhost sur les machines perso.
+            user="adessaux",
             password="secret",
-            database="BDD_nfaouz",
+            database="BDD_adessaux_sae",
             charset='utf8mb4',
             cursorclass=pymysql.cursors.DictCursor
+        #     host="miambiodb",  # Utilisé quand python tourne dans un container docker
+        #     port=3306,
+        #     user="miambio",
+        #     password="getmemycarrots",
+        #     database="miambio",
+        #     charset='utf8mb4',  # 2 attributs à ajouter
+        #     cursorclass=pymysql.cursors.DictCursor  # 2 attributs à ajouter
         )
     return g.db
-
 
 @app.teardown_appcontext
 def teardown_db(exception):
@@ -28,9 +35,189 @@ def teardown_db(exception):
         db.close()
 
 
-@app.route('/')
-def homepage():
-    return render_template('layout.html')
+# === ANNONCE === #
+
+@app.route('/annonces/show')
+def show_annonce():
+    cursor = get_db().cursor()
+    cursor.execute('''
+                   SELECT a.*, p.nom_produit, u.nom_unite, m.raison_sociale, CONCAT(pdv.nom_point_de_vente,' du ',v.date_vente) pdv
+                   FROM annonce a
+                   JOIN produit p ON p.id_produit = a.produit_id
+                   JOIN vente v ON v.id_vente = a.vente_id
+                       JOIN point_de_vente pdv ON pdv.id_point_de_vente = v.point_de_vente_id
+                   JOIN unite u ON u.id_unite = a.unite_id
+                   JOIN maraicher m ON m.id_maraicher = a.maraicher_id
+                   ''')
+    annonces = cursor.fetchall()
+    cursor.close()
+    return render_template('annonce/show_annonce.html', annonces=annonces)
+
+@app.route('/annonce/edit', methods=['GET'])
+def edit_annonce():
+    idMaraicher = request.args.get('maraicher')
+    idVente = request.args.get('vente')
+    idProduit = request.args.get('produit')
+    idUnite = request.args.get('unite')
+    cursor = get_db().cursor()
+    if idMaraicher != None and idMaraicher.isnumeric() and idVente != None and idMaraicher.isnumeric() and idProduit != None and idProduit.isnumeric() and idUnite != None and idUnite.isnumeric():
+        cursor.execute(''' 
+                SELECT *
+                FROM annonce
+                WHERE maraicher_id = %s AND vente_id = %s AND produit_id = %s AND unite_id = %s;
+            ''', (idMaraicher, idVente, idProduit, idUnite))
+    annonce = cursor.fetchone()
+    cursor.execute(''' 
+            SELECT id_maraicher, raison_sociale
+            FROM maraicher
+            ORDER BY raison_sociale;
+        ''')
+    maraichers = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_produit, nom_produit
+                   FROM produit
+                   ORDER BY nom_produit;
+                   ''')
+    produits = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_vente, pdv.nom_point_de_vente, vente.date_vente
+                   FROM vente
+                    JOIN point_de_vente pdv ON pdv.id_point_de_vente = vente.point_de_vente_id;
+                   ''')
+    ventes = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_unite, nom_unite
+                   FROM unite
+                   ORDER BY nom_unite;
+                   ''')
+    unites = cursor.fetchall()
+    return render_template('annonce/edit_annonce.html', annonce=annonce, maraichers=maraichers, produits=produits, ventes=ventes, unites=unites)
+
+@app.route('/annonce/edit', methods=['POST'])
+def valid_edit_annonce():
+    id_annonce = request.form.get('id_annonce', type=int)
+    maraicher_id = request.form.get('maraicher_id', type=int)
+    produit_id = request.form.get('produit_id', type=int),
+    vente_id = request.form.get('vente_id', type=int),
+    unite_id = request.form.get('unite_id', type=int)
+    prix_produit = request.form.get('prix_produit', type=int)
+    quantite_vendue = request.form.get('quantite_vendue', type=int)
+    cursor = get_db().cursor()
+    cursor.execute(''' SELECT *
+                       FROM annonce
+                       WHERE maraicher_id = %s
+                         AND vente_id = %s
+                         AND produit_id = %s
+                         AND unite_id = %s; ''',(maraicher_id, vente_id, produit_id, unite_id))
+    annonce = cursor.fetchone()
+    if(annonce != None and (annonce['id_annonce'] != id_annonce)):
+        flash("Une annonce similaire existe déjà", 'error')
+    else:
+        cursor.execute('''UPDATE annonce SET prix_produit = %s, quantite_vendue = %s, maraicher_id=%s, produit_id = %s, vente_id = %s, unite_id = %s WHERE id_annonce = %s''',(prix_produit, quantite_vendue, maraicher_id, produit_id, vente_id, unite_id, id_annonce))
+        get_db().commit()
+    return redirect('/annonces/show')
+
+@app.route('/annonce/add', methods=['GET'])
+def add_annonce():
+    cursor = get_db().cursor()
+    cursor.execute(''' 
+            SELECT id_maraicher, raison_sociale
+            FROM maraicher
+            ORDER BY raison_sociale;
+        ''')
+    maraichers = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_produit, nom_produit
+                   FROM produit
+                   ORDER BY nom_produit;
+                   ''')
+    produits = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_vente, pdv.nom_point_de_vente, vente.date_vente
+                   FROM vente
+                    JOIN point_de_vente pdv ON pdv.id_point_de_vente = vente.point_de_vente_id;
+                   ''')
+    ventes = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_unite, nom_unite
+                   FROM unite
+                   ORDER BY nom_unite;
+                   ''')
+    unites = cursor.fetchall()
+    return render_template('annonce/add_annonce.html', maraichers=maraichers, produits=produits, ventes=ventes, unites=unites)
+
+@app.route('/annonce/add', methods=['POST'])
+def valid_add_annonce():
+    maraicher_id = request.form.get('maraicher_id', type=int)
+    produit_id = request.form.get('produit_id', type=int),
+    vente_id = request.form.get('vente_id', type=int),
+    unite_id = request.form.get('unite_id', type=int)
+    prix_produit = request.form.get('prix_produit', type=int)
+    quantite_vendue = request.form.get('quantite_vendue', type=int)
+    cursor = get_db().cursor()
+    cursor.execute(''' SELECT *
+                       FROM annonce
+                       WHERE maraicher_id = %s
+                         AND vente_id = %s
+                         AND produit_id = %s
+                         AND unite_id = %s; ''', (maraicher_id, vente_id, produit_id, unite_id))
+    annonce = cursor.fetchone()
+    if (annonce != None):
+        flash("Une annonce similaire existe déjà", 'error')
+    else:
+        cursor.execute('''INSERT INTO annonce(maraicher_id, produit_id, vente_id, unite_id, prix_produit, quantite_vendue) VALUES(%s,%s,%s,%s,%s,%s) ''',(maraicher_id, produit_id, vente_id, unite_id, prix_produit, quantite_vendue))
+        get_db().commit()
+    return redirect('/annonces/show')
+
+@app.route('/annonce/delete', methods=['GET'])
+def delete_annonce():
+    idMaraicher = request.args.get('maraicher')
+    idVente = request.args.get('vente')
+    idProduit = request.args.get('produit')
+    idUnite = request.args.get('unite')
+    if idMaraicher != None and idMaraicher.isnumeric() and idVente != None and idMaraicher.isnumeric() and idProduit != None and idProduit.isnumeric() and idUnite != None and idUnite.isnumeric():
+        cursor = get_db().cursor()
+        cursor.execute('''
+                       DELETE
+                       FROM annonce
+                       WHERE maraicher_id = %s
+                         AND vente_id = %s
+                         AND produit_id = %s
+                         AND unite_id = %s;
+                       ''', (idMaraicher, idVente, idProduit, idUnite))
+        get_db().commit()
+    return redirect('/annonces/show')
+
+@app.route('/annonce/etat', methods=['GET'])
+def annonce_etat():
+    idMaraicher = request.args.get('maraicher')
+    idVente = request.args.get('vente')
+    idProduit = request.args.get('produit')
+    cursor = get_db().cursor()
+    sql = '''
+            SELECT *
+            FROM annonce
+            WHERE maraicher_id = %s
+            AND vente_id = %s
+            AND produit_id = %s
+    '''
+    if produit_id is not None:
+        conditions.append("a.produit_id = %s")
+        params.append(produit_id)
+    if maraicher_id is not None:
+        conditions.append("a.maraicher_id = %s")
+        params.append(maraicher_id)
+    if date_debut:
+        conditions.append("v.date_vente >= %s")
+        params.append(date_debut)
+    if date_fin:
+        conditions.append("v.date_vente <= %s")
+        params.append(date_fin)
+
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY v.date_vente"
+    return redirect('/annonces/etat')
 
 
 # === PRODUIT === #
@@ -214,5 +401,250 @@ def etat_produit():
                            type_id_choisi=type_id_choisi)
 
 
+# === VENTE === #
+
+@app.route('/vente/show')
+def show_ventes():
+    mycursor = get_db().cursor()
+    sql = '''
+          SELECT vente.id_vente  AS id
+                , vente.date_vente
+                , vente.heure_debut
+                , vente.heure_fin
+                , vente.point_de_vente_id AS ptVente_id
+                , point_de_vente.nom_point_de_vente
+           FROM vente
+            INNER JOIN point_de_vente ON vente.point_de_vente_id = point_de_vente.id_point_de_vente
+           ORDER BY vente.id_vente ASC;
+        '''
+    mycursor.execute(sql)
+    liste_ventes = mycursor.fetchall()
+    return render_template('vente/show_vente.html', ventes=liste_ventes)
+
+
+@app.route('/vente/add', methods=['GET'])
+def add_vente():
+    mycursor = get_db().cursor()
+    sql = ("""
+           SELECT id_point_de_vente AS id, nom_point_de_vente
+           FROM point_de_vente
+           ORDER BY id;
+
+         """)
+    mycursor.execute(sql)
+    liste_ptdeVentes = mycursor.fetchall()
+    return render_template('vente/add_vente.html', ptdeVente=liste_ptdeVentes)
+
+
+@app.route('/vente/delete')
+def delete_vente():
+    print('''suppression d'une vente''')
+    id = request.args.get('id')
+    mycursor = get_db().cursor()
+    sql = ("""DELETE
+              FROM vente
+              WHERE id_vente = %s;""")
+    mycursor.execute(sql, (id,))
+    get_db().commit()
+    message = 'Suppression de l\'étudiant d\'identifiant :' + str(id)
+    print(message)
+    flash(message, 'alert-warning')
+    return redirect('/vente/show')
+
+
+@app.route('/vente/edit', methods=['GET'])
+def edit_vente():
+    id = request.args.get('id')
+    mycursor = get_db().cursor()
+    sql = ("""SELECT 
+                    vente.id_vente AS id
+                   ,vente.date_vente
+                   , TIME_FORMAT(vente.heure_debut, '%%H:%%i') as heure_debut
+                   , TIME_FORMAT(vente.heure_fin, '%%H:%%i') as heure_fin
+                   , vente.point_de_vente_id as id_pdv
+              FROM vente
+              WHERE id_vente = %s;
+           """)
+    mycursor.execute(sql, (id,))
+    nom_vente = mycursor.fetchone()
+    sql = ("""
+           SELECT id_point_de_vente AS id, nom_point_de_vente
+           FROM point_de_vente
+           ORDER BY id;
+           """)
+    mycursor.execute(sql)
+    listeptdeVente = mycursor.fetchall()
+    return render_template('vente/edit_vente.html', vente=nom_vente, ptdeVente=listeptdeVente)
+
+
+@app.route('/vente/add', methods=['POST'])
+def valid_add_vente():
+    id_pdv = request.form.get('id_pdv')
+    date_vente = request.form.get('date_vente')
+    heure_debut = request.form.get('heure_debut')
+    heure_fin = request.form.get('heure_fin')
+    tuple_insert = (date_vente, heure_debut, heure_fin, id_pdv)
+    mycursor = get_db().cursor()
+
+    sql = ("""INSERT INTO vente (date_vente, heure_debut, heure_fin, point_de_vente_id)
+VALUES (%s, %s,%s, %s);""")
+    mycursor.execute(sql, tuple_insert)
+    get_db().commit()
+    message = 'Ajout d\'une vente au point de vente n°' + str(id_pdv) + ' - à la date :' + str(date_vente)
+    flash(message, 'alert-success')
+    return redirect('/vente/show')
+
+
+@app.route('/vente/edit', methods=['POST'])
+def valid_edit_vente():
+    id =request.form.get('id')
+    id_pdv = request.form.get('id_pdv')
+    date_vente = request.form.get('date_vente')
+    heure_debut = request.form.get('heure_debut')
+    heure_fin = request.form.get('heure_fin')
+    tuple_insert = (date_vente, heure_debut, heure_fin, id_pdv,id)
+    mycursor = get_db().cursor()
+    sql = ("""UPDATE vente
+              SET date_vente     = %s,
+                  heure_debut = %s,
+                  heure_fin = %s,
+                  point_de_vente_id = %s
+              WHERE id_vente = %s;""")
+    mycursor.execute(sql, tuple_insert)
+    get_db().commit()
+    message = 'Modification d\'une vente au point de vente n°' + str(id_pdv) + ' - à la date :' + str(date_vente)
+    flash(message, 'alert-success')
+    return redirect('/vente/show')
+
+@app.route('/vente/details',methods=['GET'])
+def details_vente():
+    id = request.args.get('id')
+    mycursor = get_db().cursor()
+
+    #requète vente
+    sql = '''
+                SELECT vente.id_vente                            AS id
+                     , vente.date_vente
+                     , TIME_FORMAT(vente.heure_debut, '%%H:%%i') AS heure_debut
+                     , TIME_FORMAT(vente.heure_fin, '%%H:%%i')   AS heure_fin
+                     , point_de_vente.nom_point_de_vente
+                     , point_de_vente.adresse_point_de_vente
+                     , ville.nom_ville
+                FROM vente
+                         INNER JOIN point_de_vente ON vente.point_de_vente_id = point_de_vente.id_point_de_vente
+                         INNER JOIN ville ON point_de_vente.ville_id = ville.id_ville
+                WHERE vente.id_vente = %s; \
+                '''
+    mycursor.execute(sql, (id,))
+    vente = mycursor.fetchone()
+
+    # requete maraicher
+    sql = '''
+        SELECT m.id_maraicher,
+               m.prenom,
+               m.nom,
+               m.raison_sociale,
+               m.telephone,
+               m.numero_bio,
+               COUNT(a.produit_id) AS nb_produits,
+               ROUND(AVG(a.prix_produit), 2) AS prix_moyen,
+               COALESCE(SUM(a.quantite_vendue), 0) AS total_vendu
+        FROM maraicher m
+        INNER JOIN annonce a ON m.id_maraicher = a.maraicher_id
+        WHERE a.vente_id = %s
+        GROUP BY m.id_maraicher, m.prenom, m.nom, m.raison_sociale, m.telephone, m.numero_bio
+        ORDER BY nb_produits DESC, m.nom ASC;
+    '''
+    mycursor.execute(sql, (id,))
+    listes_maraichers = mycursor.fetchall()
+    #requète produit
+    sql = '''
+        SELECT p.id_produit,
+               p.nom_produit,
+               tp.nom_type_produit,
+               u.nom_unite,
+               COUNT(DISTINCT a.maraicher_id) AS nb_maraichers,
+               ROUND(AVG(a.prix_produit), 2) AS prix_moyen,
+               MIN(a.prix_produit) AS prix_min,
+               MAX(a.prix_produit) AS prix_max,
+               COALESCE(SUM(a.quantite_vendue), 0) AS quantite_totale
+        FROM annonce a
+        INNER JOIN produit p ON a.produit_id = p.id_produit
+        INNER JOIN type_produit tp ON p.type_produit_id = tp.id_type_produit
+        INNER JOIN unite u ON a.unite_id = u.id_unite
+        WHERE a.vente_id = %s
+        GROUP BY p.id_produit, p.nom_produit, tp.nom_type_produit, u.id_unite, u.nom_unite
+        ORDER BY p.nom_produit ASC;
+        '''
+    mycursor.execute(sql, (id,))
+    liste_produits = mycursor.fetchall()
+    #bilan :
+    sql = """
+                SELECT COALESCE(SUM(a.quantite_vendue), 0)                                        AS nb_produits_vendus,
+                       COUNT(DISTINCT a.produit_id)                                               AS nb_varietes_produits,
+                       COALESCE(SUM(a.prix_produit * a.quantite_vendue), 0)                       AS chiffre_affaires,
+                       pdv.tarifs_location,
+                       COALESCE(SUM(a.prix_produit * a.quantite_vendue), 0) - pdv.tarifs_location AS benefice
+                -- Variante si chaque maraîcher paie l'emplacement :
+                -- COALESCE(SUM(a.prix_produit * a.quantite_vendue), 0) - (pdv.tarifs_location * COUNT(DISTINCT a.maraicher_id)) AS benefice
+                FROM vente v
+                         INNER JOIN point_de_vente pdv ON v.point_de_vente_id = pdv.id_point_de_vente
+                         LEFT JOIN annonce a ON v.id_vente = a.vente_id
+                WHERE v.id_vente = %s
+                GROUP BY v.id_vente, pdv.tarifs_location; \
+                """
+    mycursor.execute(sql, (id,))
+    bilan = mycursor.fetchone()
+    return render_template('vente/details_vente.html',bilan=bilan,vente=vente,  maraichers=listes_maraichers, produits=liste_produits)
+
+@app.route('/vente/etat', methods=['GET'])
+def etat_vente():
+    id_pdv = request.args.get('id_pdv')
+    mycursor = get_db().cursor()
+
+    # 1. Liste des points de vente pour le menu déroulant
+    sql = """
+          SELECT id_point_de_vente AS id, nom_point_de_vente
+          FROM point_de_vente
+          ORDER BY id;
+          """
+    mycursor.execute(sql)
+    liste_ptdeVentes = mycursor.fetchall()
+
+    # 2. Liste des créneaux pour le point de vente choisi
+    sql = """
+          SELECT vente.id_vente AS id,
+                 vente.date_vente,
+                 TIME_FORMAT(vente.heure_debut, '%%H:%%i') AS heure_debut,
+                 TIME_FORMAT(vente.heure_fin, '%%H:%%i') AS heure_fin,
+                 point_de_vente.nom_point_de_vente
+          FROM vente
+          INNER JOIN point_de_vente ON vente.point_de_vente_id = point_de_vente.id_point_de_vente
+          WHERE vente.point_de_vente_id = %s
+          ORDER BY vente.date_vente ASC;
+          """
+    mycursor.execute(sql, (id_pdv,))
+    liste_ventes = mycursor.fetchall()
+
+    # 3. Nombre de créneaux de vente
+    sql = """
+          SELECT COUNT(vente.id_vente) AS nb_ventes,
+                 point_de_vente.nom_point_de_vente
+          FROM point_de_vente
+          LEFT JOIN vente ON vente.point_de_vente_id = point_de_vente.id_point_de_vente
+          WHERE point_de_vente.id_point_de_vente = %s
+          GROUP BY point_de_vente.id_point_de_vente, point_de_vente.nom_point_de_vente;
+          """
+    mycursor.execute(sql, (id_pdv,))
+    bilan = mycursor.fetchone()
+
+    return render_template(
+        'vente/etat_vente.html', ptdeVente=liste_ptdeVentes, ventes=liste_ventes, bilan=bilan, id_pdv=id_pdv)
+
+
+# === POINT DE VENTE === #
+
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=5000)
+
