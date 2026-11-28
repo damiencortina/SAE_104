@@ -50,9 +50,13 @@ def teardown_db(exception):
 def show_annonce():
     cursor = get_db().cursor()
     cursor.execute('''
-                   SELECT a.*, p.nom_produit
+                   SELECT a.*, p.nom_produit, u.nom_unite, m.raison_sociale, CONCAT(pdv.nom_point_de_vente,' du ',v.date_vente) pdv
                    FROM annonce a
-                   JOIN produit p ON p.id_produit = a.produit_id;
+                   JOIN produit p ON p.id_produit = a.produit_id
+                   JOIN vente v ON v.id_vente = a.vente_id
+                       JOIN point_de_vente pdv ON pdv.id_point_de_vente = v.point_de_vente_id
+                   JOIN unite u ON u.id_unite = a.unite_id
+                   JOIN maraicher m ON m.id_maraicher = a.maraicher_id
                    ''')
     annonces = cursor.fetchall()
     cursor.close()
@@ -193,21 +197,36 @@ def delete_annonce():
         get_db().commit()
     return redirect('/annonces/show')
 
-@app.route('/annonce/etat/1', methods=['GET'])
-def annonce_etat_1():
+@app.route('/annonce/etat', methods=['GET'])
+def annonce_etat():
+    idMaraicher = request.args.get('maraicher')
+    idVente = request.args.get('vente')
+    idProduit = request.args.get('produit')
     cursor = get_db().cursor()
-    cursor.execute('''
-                   SELECT AVG(prix_produit) as prix_moyen, vente.date_vente
-                   FROM annonce
-                            JOIN vente ON vente.id_vente = annonce.vente_id
-                            JOIN point_de_vente ON point_de_vente.id_point_de_vente = vente.point_de_vente_id
-                   WHERE produit_id = %s
-                   GROUP BY vente.id_vente
-                   ORDER BY vente.date_vente;
-                   ''', (1))
-    datas = cursor.fetchall()
-    return render_template('annonce/etat1.html', labels=[data["date_vente"] for data in datas], datas=[float(data["prix_moyen"]) for data in datas])
+    sql = '''
+            SELECT *
+            FROM annonce
+            WHERE maraicher_id = %s
+            AND vente_id = %s
+            AND produit_id = %s
+    '''
+    if produit_id is not None:
+        conditions.append("a.produit_id = %s")
+        params.append(produit_id)
+    if maraicher_id is not None:
+        conditions.append("a.maraicher_id = %s")
+        params.append(maraicher_id)
+    if date_debut:
+        conditions.append("v.date_vente >= %s")
+        params.append(date_debut)
+    if date_fin:
+        conditions.append("v.date_vente <= %s")
+        params.append(date_fin)
 
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY v.date_vente"
+    return redirect('/annonces/etat')
 
 # === ANNONCE === #
 
