@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Produit</title>
+    <link rel="stylesheet" href="/static/bootstrap/bootstrap.css">
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=visibility,edit,delete,add"/>
+</head>
+<body>
+{% include '_nav.html' %}
+
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div class="alert {{ categorie }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h1>Liste des produits proposés</h1>
+
+    <a class="btn btn-primary px-4 mb-4" href="/produit/add" role="button"><span class="material-symbols-outlined">add</span> Créer une nouvelle annonce</a>
+
+    {% if produits | length >= 1 %}
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Type de produit (ID)</th>
+                    <th>Saison de pousse (ID)</th>
+                    <th>Prix conseillé</th>
+                    <th>Opérations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in produits %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td>{{ p.nom }}</td>
+                    <td>{{ p.libelle_type }} ({{ p.type_id }})</td>
+                    <td>{{ p.nom_saison }} ({{ p.saison_id }})</td>
+                    <td>{{ p.prix }} €</td>
+                    <td>
+                        <a class="btn btn-outline-primary"
+                           href="/produit/edit?id={{ p.id }}"
+                           role="button"><span class="material-symbols-outlined">edit</span></a>
+                        <a class="btn btn-outline-danger"
+                           href="/produit/delete?id={{ p.id }}"
+                           role="button"><span class="material-symbols-outlined">delete</span></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <h2>La liste des produits est vide</h2>
+    {% endif %}
+</div>
+</body>
+</html>
