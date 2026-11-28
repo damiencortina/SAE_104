@@ -197,6 +197,37 @@ def delete_annonce():
         get_db().commit()
     return redirect('/annonces/show')
 
+@app.route('/annonce/etat', methods=['GET'])
+def annonce_etat():
+    idMaraicher = request.args.get('maraicher')
+    idVente = request.args.get('vente')
+    idProduit = request.args.get('produit')
+    cursor = get_db().cursor()
+    sql = '''
+            SELECT *
+            FROM annonce
+            WHERE maraicher_id = %s
+            AND vente_id = %s
+            AND produit_id = %s
+    '''
+    if produit_id is not None:
+        conditions.append("a.produit_id = %s")
+        params.append(produit_id)
+    if maraicher_id is not None:
+        conditions.append("a.maraicher_id = %s")
+        params.append(maraicher_id)
+    if date_debut:
+        conditions.append("v.date_vente >= %s")
+        params.append(date_debut)
+    if date_fin:
+        conditions.append("v.date_vente <= %s")
+        params.append(date_fin)
+
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY v.date_vente"
+    return redirect('/annonces/etat')
+
 # === ANNONCE === #
 
 
