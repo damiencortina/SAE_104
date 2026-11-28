@@ -49,7 +49,7 @@ def show_etudiants():
     return render_template('layout.html')
 
 @app.route('/annonces', methods=['GET'])
-def add_annonce():
+def add_annonce_form():
     mycursor = get_db().cursor()
     sql = '''
           SELECT *
@@ -64,21 +64,6 @@ def add_annonce():
     maraicherCursor.execute('''
         SELECT id_maraicher AS id, libelle_maraicher AS name
         FROM maraicher;
-    ''')
-    maraicherCursor = get_db().cursor()
-    maraicherCursor.execute('''
-        SELECT id_maraicher AS id, libelle_maraicher AS name
-        FROM produit;
-    ''')
-    maraicherCursor = get_db().cursor()
-    maraicherCursor.execute('''
-        SELECT id_maraicher AS id, libelle_maraicher AS name
-        FROM vente;
-    ''')
-    maraicherCursor = get_db().cursor()
-    maraicherCursor.execute('''
-        SELECT id_maraicher AS id, libelle_maraicher AS name
-        FROM vente;
     ''')
     return render_template(
         'etudiant/add_etudiant.html',
@@ -211,7 +196,7 @@ def valide_add_point_de_vente():
                    """, (nom, adresse, code_postal, ville_id, tarifs_location))
     get_db().commit()
     cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show')
 
 
 @app.route('/point_de_vente/edit', methods=['GET'])
@@ -264,7 +249,7 @@ def valide_edit_point_de_vente():
                    """, (nom, adresse, code_postal, ville_id, tarifs_location, id_point))
     get_db().commit()
     cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show')
 
 
 @app.route('/point_de_vente/delete')
@@ -294,7 +279,7 @@ def delete_point_de_vente():
 
         get_db().commit()
         cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show')
 
 
 @app.route('/point_de_vente/etat')
