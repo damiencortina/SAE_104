@@ -38,3 +38,4 @@ One for each entity (same as in `app.py`)
 * [ ] Completer annonce state
 * [x] Ajouter les ids dans le show
 * [x] Ajouter message expliquant le fonctionnement des annonces
+* [ ] Rappel des noms dans la navbar

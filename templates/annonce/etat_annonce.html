@@ -1,66 +1,73 @@
 {% extends 'layout.html' %}
 
 {% block header %}
-<div class="px-4 py-5 text-center">
-    <h1 class="display-5 fw-bold">Filtrer les XXX modèles de skis disponibles</h1>
-</div>
+    <div class="px-4 py-5 text-center">
+        <h1 class="display-5 fw-bold">{{ annonces | length }} annonces</h1>
+        <h2>correspondant aux critères recherchés</h2>
+    </div>
 {% endblock header %}
 
 {% block body %}
-<form class="mb-5" action="/ski/filtre" method="POST">
-    <div class="row">
-        <div class="col">
-            <p class="fw-bold mb-3">Rechercher un modèle :</p>
-            <div>
-                <label for="filter_word" class="form-label">XXX skis dont le nom contient</label>
-                <input type="text" class="form-control" id="filter_word" name="filter_word">
+    <form class="mb-5" action="/annonce/etat" method="GET">
+        <div class="row">
+            <div class="col">
+                <label for="maraicher_id" class="form-label">Rechercher par Maraîcher</label>
+                <select class="form-select" id="maraicher_id" name="maraicher_id">
+                    <option selected value="">Sélectionnez un maraîcher</option>
+                    {% for maraicher in maraichers %}
+                        <option value="{{ maraicher.id_maraicher }}">{{ maraicher.raison_sociale }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label for="produit_id" class="form-label">Rechercher par Produit</label>
+                <select class="form-select" id="produit_id" name="produit_id">
+                    <option selected value="">Sélectionnez un produit</option>
+                    {% for produit in produits %}
+                        <option value="{{ produit.id_produit }}">{{ produit.nom_produit }}</option>
+                    {% endfor %}
+                </select>
             </div>
         </div>
-        <div class="col">
-            <p class="fw-bold mb-3">Rechercher par type :</p>
-            {% for typeSki in typesSki %}
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" value="{{typeSki.id}}" id="filter_on_type_{{typeSki.id}}">
-                <label class="form-check-label" for="filter_on_type_{{typeSki.id}}">
-                    {{typeSki.libelleType}}
-                </label>
-            </div>
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+    <div class="row align-items-start">
+        <table class="table table-sm align-middle table-hover ">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th class="text-center" scope="col">Maraîcher</th>
+                <th class="text-center" scope="col">Produit</th>
+                <th class="text-center" scope="col">Date de vente</th>
+                <th class="text-center" scope="col">Quantitée vendue</th>
+                <th class="text-center" scope="col">Prix</th>
+                <th class="text-center" scope="col">Unite</th>
+                <th class="text-end" scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for annonce in annonces %}
+                <tr>
+                    <td>{{ annonce.id_annonce }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.maraicher_id }}</span> - {{ annonce.raison_sociale }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span> - {{ annonce.nom_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span> - {{ annonce.pdv }}</td>
+                    <td class="text-center">
+                        {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
+                    </td>
+                    <td class="text-center">{{ annonce.prix_produit }}€</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span> - {{ annonce.nom_unite }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary"
+                           href="/annonce/edit?id={{ annonce.id_annonce }}"
+                           role="button"><span class="material-symbols-outlined">edit</span></a>
+                        <a class="btn btn-outline-danger"
+                           href="/annonce/delete?id={{ annonce.id_annonce }}"
+                           role="button"><span class="material-symbols-outlined">delete</span></a>
+                    </td>
+                </tr>
             {% endfor %}
-        </div>
-        <div class="col">
-            <p class="fw-bold mb-3">Prix d'achat compris entre :</p>
-            <div class="mb-3">
-                <label for="min_price" class="form-label">Minimum</label>
-                <input type="text" class="form-control" id="min_price" name="min_price">
-            </div>
-            <div class="mb-3">
-                <label for="max_price" class="form-label">Maximum</label>
-                <input type="text" class="form-control" id="max_price" name="max_price">
-            </div>
-        </div>
+            </tbody>
+        </table>
     </div>
-    <button type="submit" class="btn btn-primary">Rechercher</button>
-</form>
-<div class="row align-items-start">
-    {% for ski in skis %}
-    <div class="col-4">
-        <div class="card mb-4">
-            <img src="{{ url_for('static', filename='images/'~ski.imageSki) }}"
-                 class="card-img-top object-fit-cover custom-card-img pt-1"
-                 alt="{{ski.imageSki}}">
-            <div class="card-body">
-                <p class="card-title"><strong>{{ski.modeleSki}}</strong></p>
-            </div>
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">Date d'achat : <strong>{{ski.dateAchat}}</strong></li>
-                <li class="list-group-item">Etat : <strong>{{ski.etat}}</strong></li>
-                <li class="list-group-item">Prix d'achat : <strong>{{ski.prixAchat}}€</strong></li>
-                <li class="list-group-item">Prix de location : <strong>{{ski.prixLocation}}€</strong></li>
-                <li class="list-group-item">Taille : <strong>{{ski.taille}}cm</strong></li>
-                <li class="list-group-item">Type : <strong>{{ski.typeSki_id}}</strong></li>
-            </ul>
-        </div>
-    </div>
-    {% endfor %}
-</div>
 {% endblock body %}

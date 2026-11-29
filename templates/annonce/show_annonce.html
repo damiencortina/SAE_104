@@ -12,23 +12,86 @@
 {% endblock header %}
 
 {% block body %}
+    <div class="bg-primary-subtle p-3 border-start border-primary border-3 mb-3">
+        <strong>Note :</strong> la page show et la page état sont fusionnées pour les annonces
+    </div>
     <div class="bg-secondary-subtle p-3 border-start border-secondary border-3 mb-3">
         <strong>Fonctionnement :</strong>
         Une annonce est créée par un maraîcher avant une vente (créneau d'ouverture d'un point de vente).<br>
         Il renseigne un produit, une vente, un prix et une unité.<br>
-        Une fois la vente terminée, le maraîcher renseigne la quantité de produit qu'il a vendu, c'est pourquoi seule la quantité est facultative lors de la création d'une annonce. On laisse toutefois la possiblité au maraîcher de saisir une quantité dès la création de l'annonce dans le cas où celui-ci a déjà vendu des produits.
+        Une fois la vente terminée, le maraîcher renseigne la quantité de produit qu'il a vendu, c'est pourquoi seule la
+        quantité est facultative lors de la création d'une annonce. On laisse toutefois la possiblité au maraîcher de
+        saisir une quantité dès la création de l'annonce dans le cas où celui-ci a déjà vendu des produits.
         <hr>
-        <strong>Exemple :</strong> En vendant des tomates, le maraîcher se rend compte qu'il n'avait pas créé l'annonce correspondante. Il créé alors l'annonce et saisi par la même occasion la quantité qu'il vient de vendre.
+        <strong>Exemple :</strong> En vendant des tomates, le maraîcher se rend compte qu'il n'avait pas créé l'annonce
+        correspondante. Il créé alors l'annonce et saisi par la même occasion la quantité qu'il vient de vendre.
     </div>
     <a class="btn btn-primary px-4 mb-4" href="/annonce/add" role="button"><span
             class="material-symbols-outlined">add</span> Créer une nouvelle annonce</a>
+    <form class="mb-5" action="/annonce/show" method="GET">
+        <div class="row">
+            <div class="col">
+                <label for="maraicher_id" class="form-label">Rechercher par Maraîcher</label>
+                <select class="form-select" id="maraicher_id" name="maraicher_id">
+                    {% if not maraicher_id %}
+                        <option selected value="">Sélectionnez un maraîcher</option>
+                    {% endif %}
+                    {% for maraicher in maraichers %}
+                        {% if maraicher_id and (maraicher_id == maraicher.id_maraicher) %}
+                            <option value="{{ maraicher.id_maraicher }}"
+                                    selected>{{ maraicher.raison_sociale }}</option>
+                        {% else %}
+                            <option value="{{ maraicher.id_maraicher }}">{{ maraicher.raison_sociale }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label for="produit_id" class="form-label">Rechercher par Produit</label>
+                <select class="form-select" id="produit_id" name="produit_id">
+                    {% if not produit_id %}
+                        <option selected value="">Sélectionnez un produit</option>
+                    {% endif %}
+                    {% for produit in produits %}
+                        {% if produit_id and produit_id == produit.id_produit %}
+                            <option value="{{ produit.id_produit }}" selected>{{ produit.nom_produit }}</option>
+                        {% else %}
+                            <option value="{{ produit.id_produit }}">{{ produit.nom_produit }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label for="point_de_vente_id" class="form-label">Rechercher par Point de vente</label>
+                <select class="form-select" id="point_de_vente_id" name="point_de_vente_id">
+                    {% if not point_de_vente_id %}
+                        <option selected value="">Sélectionnez un point de vente</option>
+                    {% endif %}
+                    {% for point_de_vente in points_de_vente %}
+                        {% if point_de_vente_id and point_de_vente_id == point_de_vente.id_point_de_vente %}
+                            <option value="{{ point_de_vente.id_point_de_vente }}"
+                                    selected>{{ point_de_vente.nom_point_de_vente }}</option>
+                        {% else %}
+                            <option value="{{ point_de_vente.id_point_de_vente }}">{{ point_de_vente.nom_point_de_vente }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="text-end">
+            <a href="/annonce/show" class="btn btn-secondary mt-3">Réinitialiser</a>
+            <button type="submit" class="btn btn-primary mt-3">Rechercher</button>
+        </div>
+    </form>
     {% if annonces | length > 0 %}
+        <div class="mb-3">{{ annonces|length }} annonces correspondant à vos critères de recherche</div>
         <table class="table table-sm align-middle table-hover ">
             <thead>
             <tr>
                 <th scope="col">ID</th>
                 <th class="text-center" scope="col">Maraîcher</th>
                 <th class="text-center" scope="col">Produit</th>
+                <th class="text-center" scope="col">Point de vente</th>
                 <th class="text-center" scope="col">Date de vente</th>
                 <th class="text-center" scope="col">Quantitée vendue</th>
                 <th class="text-center" scope="col">Prix</th>
@@ -40,14 +103,21 @@
             {% for annonce in annonces %}
                 <tr>
                     <td>{{ annonce.id_annonce }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.maraicher_id }}</span> - {{ annonce.raison_sociale }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span> - {{ annonce.nom_produit }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span> - {{ annonce.pdv }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.maraicher_id }}</span>
+                        - {{ annonce.raison_sociale }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span>
+                        - {{ annonce.nom_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.id_point_de_vente }}</span>
+                        - {{ annonce.nom_point_de_vente }}
+                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span>
+                        - {{ annonce.date_vente }}
+                    </td>
                     <td class="text-center">
                         {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
                     </td>
                     <td class="text-center">{{ annonce.prix_produit }}€</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span> - {{ annonce.nom_unite }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span>
+                        - {{ annonce.nom_unite }}</td>
                     <td class="text-end">
                         <a class="btn btn-outline-primary"
                            href="/annonce/edit?id={{ annonce.id_annonce }}"

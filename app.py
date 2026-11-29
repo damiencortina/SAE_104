@@ -43,23 +43,66 @@ def homepage():
 
 @app.route('/annonce/show')
 def show_annonce():
+    maraicher_id = request.args.get('maraicher_id', type=int)
+    produit_id = request.args.get('produit_id', type=int)
+    point_de_vente_id = request.args.get('point_de_vente_id', type=int)
+    date_debut = request.args.get('date_debut')
+    date_fin = request.args.get('date_fin')
+    conditions = []
+    params = []
     cursor = get_db().cursor()
-    cursor.execute('''
-                   SELECT a.*,
-                          p.nom_produit,
-                          u.nom_unite,
-                          m.raison_sociale,
-                          CONCAT(pdv.nom_point_de_vente, ' du ', v.date_vente) pdv
-                   FROM annonce a
-                            JOIN produit p ON p.id_produit = a.produit_id
-                            JOIN vente v ON v.id_vente = a.vente_id
-                            JOIN point_de_vente pdv ON pdv.id_point_de_vente = v.point_de_vente_id
-                            JOIN unite u ON u.id_unite = a.unite_id
-                            JOIN maraicher m ON m.id_maraicher = a.maraicher_id
-                   ''')
+    sql = '''
+          SELECT a.*, pdv.nom_point_de_vente, pdv.id_point_de_vente, v.date_vente, p.nom_produit, m.raison_sociale, u.nom_unite
+          FROM annonce a
+                   JOIN produit p ON p.id_produit = a.produit_id
+                   JOIN vente v ON v.id_vente = a.vente_id
+                   JOIN point_de_vente pdv ON pdv.id_point_de_vente = v.point_de_vente_id
+                   JOIN unite u ON u.id_unite = a.unite_id
+                   JOIN maraicher m ON m.id_maraicher = a.maraicher_id
+          '''
+    if produit_id is not None:
+        conditions.append("a.produit_id = %s")
+        params.append(produit_id)
+    if maraicher_id is not None:
+        conditions.append("a.maraicher_id = %s")
+        params.append(maraicher_id)
+    if point_de_vente_id is not None:
+        conditions.append("pdv.id_point_de_vente = %s")
+        params.append(point_de_vente_id)
+    if date_debut:
+        conditions.append("v.date_vente >= %s")
+        params.append(date_debut)
+    if date_fin:
+        conditions.append("v.date_vente <= %s")
+        params.append(date_fin)
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    print(conditions)
+    print(params)
+    print(sql)
+    cursor.execute(sql, params)
     annonces = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_maraicher, raison_sociale
+                   FROM maraicher
+                   ORDER BY raison_sociale;
+                   ''')
+    maraichers = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_produit, nom_produit
+                   FROM produit
+                   ORDER BY nom_produit;
+                   ''')
+    produits = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_point_de_vente, nom_point_de_vente
+                   FROM point_de_vente
+                   ORDER BY nom_point_de_vente;
+                   ''')
+    points_de_vente = cursor.fetchall()
     cursor.close()
-    return render_template('annonce/show_annonce.html', annonces=annonces)
+    return render_template('annonce/show_annonce.html', annonces=annonces, maraichers=maraichers, produits=produits,
+                           points_de_vente=points_de_vente, maraicher_id=maraicher_id, produit_id=produit_id, point_de_vente_id=point_de_vente_id)
 
 
 @app.route('/annonce/edit', methods=['GET'])
@@ -216,16 +259,16 @@ def delete_annonce():
 
 @app.route('/annonce/etat', methods=['GET'])
 def annonce_etat():
-    idMaraicher = request.args.get('maraicher')
-    idVente = request.args.get('vente')
-    idProduit = request.args.get('produit')
+    maraicher_id = request.args.get('maraicher_id', type=int)
+    produit_id = request.args.get('produit_id', type=int)
+    date_debut = request.args.get('date_debut')
+    date_fin = request.args.get('date_fin')
+    conditions = []
+    params = []
     cursor = get_db().cursor()
     sql = '''
           SELECT *
-          FROM annonce
-          WHERE maraicher_id = %s
-            AND vente_id = %s
-            AND produit_id = %s \
+          FROM annonce a
           '''
     if produit_id is not None:
         conditions.append("a.produit_id = %s")
@@ -239,11 +282,26 @@ def annonce_etat():
     if date_fin:
         conditions.append("v.date_vente <= %s")
         params.append(date_fin)
-
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
-    sql += " ORDER BY v.date_vente"
-    return redirect('/annonce/etat')
+    print(conditions)
+    print(params)
+    print(sql)
+    cursor.execute(sql, params)
+    annonces = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_maraicher, raison_sociale
+                   FROM maraicher
+                   ORDER BY raison_sociale;
+                   ''')
+    maraichers = cursor.fetchall()
+    cursor.execute('''
+                   SELECT id_produit, nom_produit
+                   FROM produit
+                   ORDER BY nom_produit;
+                   ''')
+    produits = cursor.fetchall()
+    return render_template('/annonce/etat_annonce.html', annonces=annonces, maraichers=maraichers, produits=produits)
 
 
 # === PRODUIT === #
@@ -472,7 +530,6 @@ def add_vente():
 
 @app.route('/vente/delete')
 def delete_vente():
-    print('''suppression d'une vente''')
     id = request.args.get('id')
     mycursor = get_db().cursor()
     sql = ("""DELETE
@@ -481,7 +538,6 @@ def delete_vente():
     mycursor.execute(sql, (id,))
     get_db().commit()
     message = 'Suppression de la vente d\'identifiant :' + str(id)
-    print(message)
     flash(message, 'warning')
     return redirect('/vente/show')
 
