@@ -256,9 +256,12 @@ def annonce_etat():
         maraicher_id = 1
     cursor = get_db().cursor()
     cursor.execute('''
-          SELECT *
+          SELECT m.*, AVG(a.prix_produit) avg_prix, MIN(a.prix_produit) min_prix, MAX(a.prix_produit) max_prix
           FROM maraicher m
-          WHERE id_maraicher = %s;
+          JOIN annonce a ON a.maraicher_id = m.id_maraicher
+          WHERE id_maraicher = %s
+          GROUP BY a.maraicher_id  
+          ;
           ''', maraicher_id)
     maraicher = cursor.fetchone()
     cursor.execute('''

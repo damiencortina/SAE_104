@@ -29,6 +29,13 @@
             <button type="submit" class="btn btn-primary">Rechercher</button>
         </div>
     </form>
+    <div>
+
+    <div class="row align-items-start my-5">
+        <div class="col bg-primary-subtle p-5 border border-primary border-2 rounded m-3">Prix moyen des produits : <strong>{{ selected_maraicher.avg_prix }}€</strong></div>
+        <div class="col bg-primary-subtle p-5 border border-primary border-2 rounded m-3">Prix minimum des produits : <strong>{{ selected_maraicher.min_prix }}€</strong></div>
+        <div class="col bg-primary-subtle p-5 border border-primary border-2 rounded m-3">Prix maximum des produits : <strong>{{ selected_maraicher.max_prix }}€</strong></div>
+    </div>
     <div class="row align-items-start my-5">
         <h3 class="px-0 py-3">{{ produits|length }} Produits vendus par le maraîcher</h3>
         <table class="table table-sm align-middle table-hover ">

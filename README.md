@@ -30,12 +30,3 @@ Each section is separated by a comment indicating the entity name
 ### 3. Add your templates in the corresponding folder in `templates`
 
 One for each entity (same as in `app.py`)
-
-## TODO
-
-* [x] Add return and reset buttons in forms
-* [x] Add missing flash message in annonce
-* [ ] Completer annonce state
-* [x] Ajouter les ids dans le show
-* [x] Ajouter message expliquant le fonctionnement des annonces
-* [ ] Rappel des noms dans la navbar
