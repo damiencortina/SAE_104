@@ -12,19 +12,16 @@ import pymysql.cursors
 def get_db():
     if 'db' not in g:
         g.db =  pymysql.connect(
-            host="serveurmysql.iut-bm.univ-fcomte.fr",  # localhost sur les machines perso.
-            user="adessaux",
-            password="secret",
-            database="BDD_adessaux_sae",
+            # host="serveurmysql.iut-bm.univ-fcomte.fr",  # localhost sur les machines perso.
+            # user="adessaux",
+            # password="secret",
+            # database="BDD_adessaux_sae",
+            host="miambiodb",  # Utilisé quand python tourne dans un container docker
+            user="miambio",
+            password="getmemycarrots",
+            database="miambio",
             charset='utf8mb4',
             cursorclass=pymysql.cursors.DictCursor
-        #     host="miambiodb",  # Utilisé quand python tourne dans un container docker
-        #     port=3306,
-        #     user="miambio",
-        #     password="getmemycarrots",
-        #     database="miambio",
-        #     charset='utf8mb4',  # 2 attributs à ajouter
-        #     cursorclass=pymysql.cursors.DictCursor  # 2 attributs à ajouter
         )
     return g.db
 
@@ -35,9 +32,13 @@ def teardown_db(exception):
         db.close()
 
 
+@app.route('/')
+def homepage():
+    return render_template('layout.html')
+
 # === ANNONCE === #
 
-@app.route('/annonces/show')
+@app.route('/annonce/show')
 def show_annonce():
     cursor = get_db().cursor()
     cursor.execute('''

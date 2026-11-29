@@ -15,33 +15,33 @@
 {% include('_nav.html') %}
 <header class="bg-light">
     {% block header %}
-    <div class="px-4 py-5 text-center">
-        <h1 class="display-5 fw-bold">MiamBio</h1>
-        <h2 class="display-6">Sujet 25</h2>
-        <p class="text-center mt-4">
-            Par Damien Cortina<br>
-            BUT1 | Groupe A2
-        </p>
-    </div>
+        <div class="px-4 py-5 text-center">
+            <h1 class="display-5 fw-bold">MiamBio</h1>
+            <p class="text-center mt-4">
+                Damien Cortina | Tom Creusot--Duc | Faouz Noah | Dessaux Arthur<br>
+                BUT1 | Groupe A2 | Groupe 6
+            </p>
+        </div>
     {% endblock header %}
 </header>
 <main class="pb-5 bg-light">
     {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for categorie, message in messages %}
-    <div class="alert alert-{{ categorie }}" role="alert">
-        Information : <strong>{{ message }}</strong>
-    </div>
-    {% endfor %}
-    {% endif %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div class="alert alert-{{ categorie }}" role="alert">
+                    Information : <strong>{{ message }}</strong>
+                </div>
+            {% endfor %}
+        {% endif %}
     {% endwith %}
     <div class="container shadow px-5 py-3 bg-white rounded">
         {% block body %}
-        <div class="d-grid gap-3 mx-auto py-5 w-50">
-            <a href="/ski/show" class="btn btn-outline-primary btn-lg">Skis</a>
-            <a href="/type-ski/show" class="btn btn-outline-primary btn-lg">Types de Ski</a>
-            <a href="/ski/filtre" class="btn btn-outline-primary btn-lg">Affichage des Skis (Filtre)</a>
-        </div>
+            <div class="d-grid gap-3 mx-auto py-5 w-50">
+                <a href="/annonce/show" class="btn btn-outline-primary btn-lg">Annonces</a>
+                <a href="/vente/show" class="btn btn-outline-primary btn-lg">Ventes</a>
+                <a href="/produit/show" class="btn btn-outline-primary btn-lg">Produits</a>
+                <a href="/point_de_vente/show" class="btn btn-outline-primary btn-lg">Points de vente</a>
+            </div>
         {% endblock body %}
     </div>
 </main>
@@ -51,8 +51,8 @@
         BUT1 | Groupe A2 | Groupe 6
     </p>
 </footer>
-<script type="module" src="{{ url_for('static', filename='bootstrap/bootstrap.js') }}"></script>
-{% block scripts %}{% endblock scripts%}
+<script src="{{ url_for('static', filename='bootstrap/bootstrap.bundle.js') }}"></script>
+{% block scripts %}{% endblock scripts %}
 </body>
 
 </html>
