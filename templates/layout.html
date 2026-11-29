@@ -14,26 +14,28 @@
 <body>
 {% include('_nav.html') %}
 <header class="bg-light">
-    {% block header %}
-        <div class="px-4 py-5 text-center">
-            <h1 class="display-5 fw-bold">MiamBio</h1>
-            <p class="text-center mt-4">
-                Damien Cortina | Tom Creusot--Duc | Dessaux Arthur| Faouz Noah<br>
-                BUT1 | Groupe A2 | Groupe 6
-            </p>
-        </div>
-    {% endblock header %}
+    <div class="container px-0 py-1">
+        {% block header %}
+            <div class="px-4 py-5 text-center">
+                <h1 class="display-5 fw-bold">MiamBio</h1>
+                <p class="text-center mt-4">
+                    Damien Cortina | Tom Creusot--Duc | Dessaux Arthur| Faouz Noah<br>
+                    BUT1 | Groupe A2 | Groupe 6
+                </p>
+            </div>
+        {% endblock header %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for categorie, message in messages %}
+                    <div class="alert alert-{{ categorie }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
 </header>
 <main class="pb-5 bg-light">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for categorie, message in messages %}
-                <div class="alert alert-{{ categorie }}" role="alert">
-                    Information : <strong>{{ message }}</strong>
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
     <div class="container shadow p-5 bg-white rounded">
         {% block body %}
             <h2 class="text-center mb-3">Liste des tables</h2>

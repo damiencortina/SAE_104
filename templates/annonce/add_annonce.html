@@ -1,12 +1,23 @@
 {% extends 'layout.html' %}
 
+{% block stylesheets %}
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back"/>
+{% endblock stylesheets %}
+
 {% block header %}
     <div class="px-4 py-5 text-center">
-        <h1 class="display-5">Créer une nouvelle annonce : </h1>
+        <h1 class="display-5">Créer une nouvelle annonce</h1>
     </div>
+    <a href="/annonce/show" class="btn btn-secondary mb-3">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Retour à la liste des annonces
+    </a>
 {% endblock header %}
 
 {% block body %}
+    <h2>Nouvelle annonce<strong></strong></h2>
+    <hr>
     <form action="/annonce/add" method="post">
         <div class="mb-3">
             <label for="quantiteVendue" class="form-label">Quantité vendue</label>
@@ -55,8 +66,9 @@
                 {% endfor %}
             </select>
         </div>
-        <a href="/annonce/show" class="btn btn-secondary mb-3">Retour à la liste des annonces</a>
-        <button type="submit" class="btn btn-primary float-end">Valider</button>
-        <button type="reset" class="btn btn-secondary float-end mx-1">Réinitialiser</button>
+        <div class="text-end">
+            <button type="reset" class="btn btn-secondary mx-1">Réinitialiser</button>
+            <button type="submit" class="btn btn-primary">Valider</button>
+        </div>
     </form>
 {% endblock body %}

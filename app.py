@@ -105,8 +105,8 @@ def edit_annonce():
 def valid_edit_annonce():
     id_annonce = request.form.get('id_annonce', type=int)
     maraicher_id = request.form.get('maraicher_id', type=int)
-    produit_id = request.form.get('produit_id', type=int),
-    vente_id = request.form.get('vente_id', type=int),
+    produit_id = request.form.get('produit_id', type=int)
+    vente_id = request.form.get('vente_id', type=int)
     unite_id = request.form.get('unite_id', type=int)
     prix_produit = request.form.get('prix_produit', type=int)
     quantite_vendue = request.form.get('quantite_vendue', type=int)
@@ -131,6 +131,9 @@ def valid_edit_annonce():
                           WHERE id_annonce = %s''',
                        (prix_produit, quantite_vendue, maraicher_id, produit_id, vente_id, unite_id, id_annonce))
         get_db().commit()
+        message = 'Modification d\'une annonce (maraicher_id : ' + str(maraicher_id) + ', produit_id : ' + str(
+            produit_id) + ', vente_id : ' + str(vente_id) + ', id unite : ' + str(unite_id) + ')'
+        flash(message, 'success')
     return redirect('/annonce/show')
 
 
@@ -168,8 +171,8 @@ def add_annonce():
 @app.route('/annonce/add', methods=['POST'])
 def valid_add_annonce():
     maraicher_id = request.form.get('maraicher_id', type=int)
-    produit_id = request.form.get('produit_id', type=int),
-    vente_id = request.form.get('vente_id', type=int),
+    produit_id = request.form.get('produit_id', type=int)
+    vente_id = request.form.get('vente_id', type=int)
     unite_id = request.form.get('unite_id', type=int)
     prix_produit = request.form.get('prix_produit', type=int)
     quantite_vendue = request.form.get('quantite_vendue', type=int)
@@ -189,6 +192,9 @@ def valid_add_annonce():
                VALUES (%s, %s, %s, %s, %s, %s) ''',
             (maraicher_id, produit_id, vente_id, unite_id, prix_produit, quantite_vendue))
         get_db().commit()
+        message = 'Ajout d\'une annonce (maraicher_id : ' + str(maraicher_id) + ', produit_id : ' + str(
+            produit_id) + ', vente_id : ' + str(vente_id) + ', unite_id : ' + str(unite_id) + ')'
+        flash(message, 'success')
     return redirect('/annonce/show')
 
 
@@ -203,6 +209,8 @@ def delete_annonce():
                        WHERE id_annonce = %s;
                        ''', id_annonce)
         get_db().commit()
+        message = 'Annonce supprimée (id : ' + str(id_annonce) + ')'
+        flash(message, 'danger')
     return redirect('/annonce/show')
 
 
@@ -289,7 +297,7 @@ def valid_add_produit():
     mycursor.execute(sql, tuple_param)
     get_db().commit()
 
-    flash(f'Ajout produit : nom={nom}, type_id={type_id}, saison_id={saison_id}, prix={prix}', 'alert-success')
+    flash(f'Ajout produit : nom={nom}, type_id={type_id}, saison_id={saison_id}, prix={prix}', 'success')
     return redirect('/produit/show')
 
 
@@ -307,7 +315,7 @@ def delete_produit():
     if nb_recoltes > 0 or nb_annonces > 0:
         flash(
             f'Suppression impossible : ce produit est utilisé dans {nb_recoltes} récolte(s) et {nb_annonces} annonce(s).',
-            'alert-danger')
+            'danger')
         return redirect('/produit/show')
 
     sql = '''DELETE
@@ -316,7 +324,7 @@ def delete_produit():
     mycursor.execute(sql, (id_produit,))
     get_db().commit()
 
-    flash(f'Suppression produit : id={id_produit}', 'alert-warning')
+    flash(f'Suppression produit : id={id_produit}', 'warning')
     return redirect('/produit/show')
 
 
@@ -365,7 +373,7 @@ def valid_edit_produit():
     get_db().commit()
 
     flash(f'Modification produit : id={id_produit}, nom={nom}, type_id={type_id}, saison_id={saison_id}, prix={prix}',
-          'alert-success')
+          'success')
     return redirect('/produit/show')
 
 
@@ -472,9 +480,9 @@ def delete_vente():
               WHERE id_vente = %s;""")
     mycursor.execute(sql, (id,))
     get_db().commit()
-    message = 'Suppression de l\'étudiant d\'identifiant :' + str(id)
+    message = 'Suppression de la vente d\'identifiant :' + str(id)
     print(message)
-    flash(message, 'alert-warning')
+    flash(message, 'warning')
     return redirect('/vente/show')
 
 
@@ -516,7 +524,7 @@ def valid_add_vente():
     mycursor.execute(sql, tuple_insert)
     get_db().commit()
     message = 'Ajout d\'une vente au point de vente n°' + str(id_pdv) + ' - à la date :' + str(date_vente)
-    flash(message, 'alert-success')
+    flash(message, 'success')
     return redirect('/vente/show')
 
 
@@ -538,7 +546,7 @@ def valid_edit_vente():
     mycursor.execute(sql, tuple_insert)
     get_db().commit()
     message = 'Modification d\'une vente au point de vente n°' + str(id_pdv) + ' - à la date :' + str(date_vente)
-    flash(message, 'alert-success')
+    flash(message, 'success')
     return redirect('/vente/show')
 
 

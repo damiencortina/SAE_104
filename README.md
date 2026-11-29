@@ -34,7 +34,7 @@ One for each entity (same as in `app.py`)
 ## TODO
 
 * [x] Add return and reset buttons in forms
-* [ ] Add missing flash message in annonce
+* [x] Add missing flash message in annonce
 * [ ] Completer annonce state
 * [x] Ajouter les ids dans le show
 * [x] Ajouter message expliquant le fonctionnement des annonces
