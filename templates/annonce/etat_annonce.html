@@ -9,9 +9,10 @@
 
 {% block body %}
     <form class="mb-5" action="/annonce/etat" method="GET">
+        <h3 class="px-0 py-3">Fomulaire de recherche</h3>
         <div class="row">
             <div class="col">
-                <label for="maraicher_id" class="form-label">Recherche par Maraîcher</label>
+                <label for="maraicher_id" class="form-label">Maraîcher</label>
                 <select class="form-select" id="maraicher_id" name="maraicher_id">
                     {% for maraicher in maraichers %}
                         {% if selected_maraicher.id_maraicher == maraicher.id_maraicher %}
