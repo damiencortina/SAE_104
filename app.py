@@ -13,14 +13,14 @@ import pymysql.cursors
 def get_db():
     if 'db' not in g:
         g.db = pymysql.connect(
-            # host="serveurmysql.iut-bm.univ-fcomte.fr",  # localhost sur les machines perso.
-            # user="adessaux",
-            # password="secret",
-            # database="BDD_adessaux_sae",
-            host="miambiodb",  # Utilisé quand python tourne dans un container docker
-            user="miambio",
-            password="getmemycarrots",
-            database="miambio",
+            host="serveurmysql.iut-bm.univ-fcomte.fr",  # localhost sur les machines perso.
+            user="adessaux",
+            password="secret",
+            database="BDD_adessaux_sae",
+            # host="miambiodb",  # Utilisé quand python tourne dans un container docker
+            # user="miambio",
+            # password="getmemycarrots",
+            # database="miambio",
             charset='utf8mb4',
             cursorclass=pymysql.cursors.DictCursor
         )
@@ -775,7 +775,7 @@ def valide_add_point_de_vente():
                    """, (nom, adresse, code_postal, ville_id, tarifs_location))
     get_db().commit()
     cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show_point_de_vente')
 
 
 @app.route('/point_de_vente/edit', methods=['GET'])
@@ -828,7 +828,7 @@ def valide_edit_point_de_vente():
                    """, (nom, adresse, code_postal, ville_id, tarifs_location, id_point))
     get_db().commit()
     cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show_point_de_vente')
 
 
 @app.route('/point_de_vente/delete')
@@ -858,7 +858,7 @@ def delete_point_de_vente():
 
         get_db().commit()
         cursor.close()
-    return redirect(url_for('show_point_de_vente'))
+    return redirect('/point_de_vente/show_point_de_vente')
 
 
 @app.route('/point_de_vente/etat')
