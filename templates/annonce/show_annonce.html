@@ -40,14 +40,14 @@
             {% for annonce in annonces %}
                 <tr>
                     <td>{{ annonce.id_annonce }}</td>
-                    <td class="text-center">{{ annonce.raison_sociale }}</td>
-                    <td class="text-center">{{ annonce.nom_produit }}</td>
-                    <td class="text-center">{{ annonce.pdv }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.maraicher_id }}</span> - {{ annonce.raison_sociale }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span> - {{ annonce.nom_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span> - {{ annonce.pdv }}</td>
                     <td class="text-center">
                         {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
                     </td>
                     <td class="text-center">{{ annonce.prix_produit }}€</td>
-                    <td class="text-center">{{ annonce.nom_unite }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span> - {{ annonce.nom_unite }}</td>
                     <td class="text-end">
                         <a class="btn btn-outline-primary"
                            href="/annonce/edit?id={{ annonce.id_annonce }}"
