@@ -2,56 +2,65 @@
 
 {% block stylesheets %}
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=visibility,edit,delete,add"/>
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=visibility,edit,delete,add"/>
 {% endblock stylesheets %}
 
 {% block header %}
-<div class="px-4 py-5 text-center">
-    <h1 class="display-5 fw-bold">Annonces</h1>
-</div>
+    <div class="px-4 py-5 text-center">
+        <h1 class="display-5 fw-bold">Annonces</h1>
+    </div>
 {% endblock header %}
 
 {% block body %}
-<a class="btn btn-primary px-4 mb-4" href="/annonce/add" role="button"><span class="material-symbols-outlined">add</span> Créer une nouvelle annonce</a>
-{% if annonces | length > 0 %}
-    <table class="table table-sm align-middle table-hover ">
-        <thead>
-        <tr>
-            <th scope="col">ID</th>
-            <th class="text-center" scope="col">Maraîcher</th>
-            <th class="text-center" scope="col">Produit</th>
-            <th class="text-center" scope="col">Date de vente</th>
-            <th class="text-center" scope="col">Quantitée vendue</th>
-            <th class="text-center" scope="col">Prix</th>
-            <th class="text-center" scope="col">Unite</th>
-            <th class="text-end" scope="col">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-            {% for annonce in annonces %}
+    <div class="bg-secondary-subtle p-3 border-start border-secondary border-3 mb-3">
+        <strong>Fonctionnement :</strong>
+        Une annonce est créée par un maraîcher avant une vente (créneau d'ouverture d'un point de vente).<br>
+        Il renseigne un produit, une vente, un prix et une unité.<br>
+        Une fois la vente terminée, le maraîcher renseigne la quantité de produit qu'il a vendu, c'est pourquoi seule la quantité est facultative lors de la création d'une annonce. On laisse toutefois la possiblité au maraîcher de saisir une quantité dès la création de l'annonce dans le cas où celui-ci a déjà vendu des produits.
+        <hr>
+        <strong>Exemple :</strong> En vendant des tomates, le maraîcher se rend compte qu'il n'avait pas créé l'annonce correspondante. Il créé alors l'annonce et saisi par la même occasion la quantité qu'il vient de vendre.
+    </div>
+    <a class="btn btn-primary px-4 mb-4" href="/annonce/add" role="button"><span
+            class="material-symbols-outlined">add</span> Créer une nouvelle annonce</a>
+    {% if annonces | length > 0 %}
+        <table class="table table-sm align-middle table-hover ">
+            <thead>
             <tr>
-                <td>{{ annonce.id_annonce }}</td>
-                <td class="text-center">{{ annonce.raison_sociale }}</td>
-                <td class="text-center">{{ annonce.nom_produit }}</td>
-                <td class="text-center">{{ annonce.pdv }}</td>
-                <td class="text-center">
-                    {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
-                </td>
-                <td class="text-center">{{ annonce.prix_produit }}€</td>
-                <td class="text-center">{{ annonce.nom_unite }}</td>
-                <td class="text-end">
-                    <a class="btn btn-outline-primary"
-                       href="/annonce/edit?id={{annonce.id_annonce}}"
-                       role="button"><span class="material-symbols-outlined">edit</span></a>
-                    <a class="btn btn-outline-danger"
-                       href="/annonce/delete?id={{annonce.id_annonce}}"
-                       role="button"><span class="material-symbols-outlined">delete</span></a>
-                </td>
+                <th scope="col">ID</th>
+                <th class="text-center" scope="col">Maraîcher</th>
+                <th class="text-center" scope="col">Produit</th>
+                <th class="text-center" scope="col">Date de vente</th>
+                <th class="text-center" scope="col">Quantitée vendue</th>
+                <th class="text-center" scope="col">Prix</th>
+                <th class="text-center" scope="col">Unite</th>
+                <th class="text-end" scope="col">Actions</th>
             </tr>
+            </thead>
+            <tbody>
+            {% for annonce in annonces %}
+                <tr>
+                    <td>{{ annonce.id_annonce }}</td>
+                    <td class="text-center">{{ annonce.raison_sociale }}</td>
+                    <td class="text-center">{{ annonce.nom_produit }}</td>
+                    <td class="text-center">{{ annonce.pdv }}</td>
+                    <td class="text-center">
+                        {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
+                    </td>
+                    <td class="text-center">{{ annonce.prix_produit }}€</td>
+                    <td class="text-center">{{ annonce.nom_unite }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary"
+                           href="/annonce/edit?id={{ annonce.id_annonce }}"
+                           role="button"><span class="material-symbols-outlined">edit</span></a>
+                        <a class="btn btn-outline-danger"
+                           href="/annonce/delete?id={{ annonce.id_annonce }}"
+                           role="button"><span class="material-symbols-outlined">delete</span></a>
+                    </td>
+                </tr>
             {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <div>La liste des annonces est vide</div>
-{% endif %}
+            </tbody>
+        </table>
+    {% else %}
+        <div>La liste des annonces est vide</div>
+    {% endif %}
 {% endblock body %}
