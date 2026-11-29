@@ -41,10 +41,10 @@
                 <td class="text-center">{{ annonce.nom_unite }}</td>
                 <td class="text-end">
                     <a class="btn btn-outline-primary"
-                       href="/annonce/edit?maraicher={{ annonce.maraicher_id }}&vente={{ annonce.vente_id }}&produit={{ annonce.produit_id }}&unite={{ annonce.unite_id }}"
+                       href="/annonce/edit?id={{annonce.id_annonce}}"
                        role="button"><span class="material-symbols-outlined">edit</span></a>
                     <a class="btn btn-outline-danger"
-                       href="/annonce/delete?maraicher={{ annonce.maraicher_id }}&vente={{ annonce.vente_id }}&produit={{ annonce.produit_id }}&unite={{ annonce.unite_id }}"
+                       href="/annonce/delete?id={{annonce.id_annonce}}"
                        role="button"><span class="material-symbols-outlined">delete</span></a>
                 </td>
             </tr>
