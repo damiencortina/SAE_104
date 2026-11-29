@@ -1,50 +1,56 @@
 {% extends 'layout.html' %}
 
-{% block title %}
- <title>point de vente</title>
+{% block stylesheets %}
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=visibility,edit,delete,add"/>
+{% endblock stylesheets %}
+
+{% block header %}
+    <div class="px-4 py-5 text-center">
+        <h1 class="display-5 fw-bold">Points de vente</h1>
+    </div>
 {% endblock %}
 
 {% block body %}
-<h1>Listes des point de vente</h1>
-<a href="/point_de_vente/add" class="btn btn-primary mb-3">Ajouter un point de vente</a>
+    <a href="/point_de_vente/add" class="btn btn-primary mb-3"><span class="material-symbols-outlined">add</span>
+        Ajouter un point de vente</a>
 
-{% if points_de_vente | length >= 1 %}
+    {% if points_de_vente | length >= 1 %}
 
-<table class="table">
- <thead class="thead-dark">
- <tr>
- <th>id</th>
- <th>nom</th>
- <th>adresse</th>
- <th>code postal</th>
- <th>ville</th>
- <th>tarifs location</th>
- <th>Actions</th>
- </tr>
- </thead>
+        <table class="table">
+            <thead class="thead-dark">
+            <tr>
+                <th scope="col">ID</th>
+                <th class="text-center" scope="col">Nom</th>
+                <th class="text-center" scope="col">Adresse</th>
+                <th class="text-center" scope="col">Code postal</th>
+                <th class="text-center" scope="col">Ville</th>
+                <th class="text-center" scope="col">Tarifs location</th>
+                <th class="text-end" scope="col">Actions</th>
+            </tr>
+            </thead>
 
- {% for point_de_vente in points_de_vente %}
- <tr>
- <td>{{ point_de_vente.id_point_de_vente }}</td>
- <td>{{ point_de_vente.nom_point_de_vente }}</td>
- <td>{{ point_de_vente.adresse_point_de_vente }}</td>
- <td>{{ point_de_vente.code_postal_point_de_vente }}</td>
- <td>{{ point_de_vente.nom_ville }}</td>
- <td>{{ point_de_vente.tarifs_location }}</td>
+            {% for point_de_vente in points_de_vente %}
+                <tr>
+                    <td>{{ point_de_vente.id_point_de_vente }}</td>
+                    <td class="text-center">{{ point_de_vente.nom_point_de_vente }}</td>
+                    <td class="text-center">{{ point_de_vente.adresse_point_de_vente }}</td>
+                    <td class="text-center">{{ point_de_vente.code_postal_point_de_vente }}</td>
+                    <td class="text-center">{{ point_de_vente.nom_ville }}</td>
+                    <td class="text-center">{{ point_de_vente.tarifs_location }}</td>
+                    <td class="text-end">
+                        <a href="/point_de_vente/etat" class="btn btn-outline-info">Ventes</a>&nbsp;
+                        <a href="/point_de_vente/edit?id={{ point_de_vente.id_point_de_vente }}"
+                           class="btn btn-outline-primary"><span class="material-symbols-outlined">edit</span></a>&nbsp;
+                        <a href="/point_de_vente/delete?id={{ point_de_vente.id_point_de_vente }}"
+                           class="btn btn-outline-danger"><span class="material-symbols-outlined">delete</span></a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
 
- <td>
- <a href="/point_de_vente/etat" class="btn btn-info">Ventes</a>&nbsp;
- <a href="/point_de_vente/edit?id={{ point_de_vente.id_point_de_vente }}" class="btn btn-success">editer</a>&nbsp;
- <a href="/point_de_vente/delete?id={{ point_de_vente.id_point_de_vente }}"
-    class="btn btn-danger"
-    onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce point de vente ?');">supprimer</a>
- </td>
- </tr>
- {% endfor %}
-</table>
-
-{% else %}
- <h2> la liste des points de vente est vide</h2>
-{% endif %}
-<script src="{{ url_for('static', filename='bootstrap/js/bootstrap2.js') }}"></script>
+    {% else %}
+        <h2> la liste des points de vente est vide</h2>
+    {% endif %}
+    <script src="{{ url_for('static', filename='bootstrap/js/bootstrap2.js') }}"></script>
 {% endblock %}
