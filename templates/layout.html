@@ -18,7 +18,7 @@
         <div class="px-4 py-5 text-center">
             <h1 class="display-5 fw-bold">MiamBio</h1>
             <p class="text-center mt-4">
-                Damien Cortina | Tom Creusot--Duc | Faouz Noah | Dessaux Arthur<br>
+                Damien Cortina | Tom Creusot--Duc | Dessaux Arthur| Faouz Noah<br>
                 BUT1 | Groupe A2 | Groupe 6
             </p>
         </div>
@@ -36,12 +36,41 @@
     {% endwith %}
     <div class="container shadow px-5 py-3 bg-white rounded">
         {% block body %}
-            <div class="d-grid gap-3 mx-auto py-5 w-50">
-                <a href="/annonce/show" class="btn btn-outline-primary btn-lg">Annonces</a>
-                <a href="/vente/show" class="btn btn-outline-primary btn-lg">Ventes</a>
-                <a href="/produit/show" class="btn btn-outline-primary btn-lg">Produits</a>
-                <a href="/point_de_vente/show" class="btn btn-outline-primary btn-lg">Points de vente</a>
-            </div>
+            <h2 class="text-center mb-3">Liste des tables</h2>
+            <table class="table w-75 m-auto my-4">
+                <thead>
+                <tr>
+                    <th scope="col">Auteur</th>
+                    <th class="text-center" scope="col">Table</th>
+                    <th class="text-end" scope="col">Lien</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th scope="row">Damien Cortina</th>
+                    <td class="text-center">Annonces</td>
+                    <td class="text-end"><a href="/annonce/show" class="btn btn-outline-primary">Voir la page</a>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Tom Creusot-Duc</th>
+                    <td class="text-center">Point de Vente</td>
+                    <td class="text-end"><a href="/point_de_vente/show" class="btn btn-outline-primary">Voir la
+                        page</a></td>
+                </tr>
+                <tr>
+                    <th scope="row">Arthur Dessaux</th>
+                    <td class="text-center">Ventes</td>
+                    <td class="text-end"><a href="/vente/show" class="btn btn-outline-primary">Voir la page</a></td>
+                </tr>
+                <tr>
+                    <th scope="row">Noah Faouz</th>
+                    <td class="text-center">Produits</td>
+                    <td class="text-end"><a href="/produit/show" class="btn btn-outline-primary">Voir la page</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         {% endblock body %}
     </div>
 </main>
