@@ -2,8 +2,8 @@
 
 {% block header %}
     <div class="px-4 py-5 text-center">
-        <h1 class="display-5 fw-bold">{{ annonces | length }} annonces</h1>
-        <h2>correspondant aux critères recherchés</h2>
+        <h1 class="display-5 fw-bold">{{ selected_maraicher.raison_sociale }}</h1>
+        <h2>{{ annonces | length }} annonces</h2>
     </div>
 {% endblock header %}
 
@@ -11,60 +11,78 @@
     <form class="mb-5" action="/annonce/etat" method="GET">
         <div class="row">
             <div class="col">
-                <label for="maraicher_id" class="form-label">Rechercher par Maraîcher</label>
+                <label for="maraicher_id" class="form-label">Recherche par Maraîcher</label>
                 <select class="form-select" id="maraicher_id" name="maraicher_id">
-                    <option selected value="">Sélectionnez un maraîcher</option>
                     {% for maraicher in maraichers %}
-                        <option value="{{ maraicher.id_maraicher }}">{{ maraicher.raison_sociale }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col">
-                <label for="produit_id" class="form-label">Rechercher par Produit</label>
-                <select class="form-select" id="produit_id" name="produit_id">
-                    <option selected value="">Sélectionnez un produit</option>
-                    {% for produit in produits %}
-                        <option value="{{ produit.id_produit }}">{{ produit.nom_produit }}</option>
+                        {% if selected_maraicher.id_maraicher == maraicher.id_maraicher %}
+                            <option value="{{ maraicher.id_maraicher }}"
+                                    selected>{{ maraicher.raison_sociale }}</option>
+                        {% else %}
+                            <option value="{{ maraicher.id_maraicher }}">{{ maraicher.raison_sociale }}</option>
+                        {% endif %}
                     {% endfor %}
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Rechercher</button>
+        <div class="text-end py-3">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </div>
     </form>
-    <div class="row align-items-start">
+    <div class="row align-items-start my-5">
+        <h3 class="px-0 py-3">{{ produits|length }} Produits vendus par le maraîcher</h3>
         <table class="table table-sm align-middle table-hover ">
             <thead>
             <tr>
                 <th scope="col">ID</th>
-                <th class="text-center" scope="col">Maraîcher</th>
+                <th class="text-center" scope="col">Nom</th>
+                <th class="text-center" scope="col">Saison de pousse</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for produit in produits %}
+                <tr>
+                    <td>{{ produit.id_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ produit.id_produit }}</span>
+                        - {{ produit.nom_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ produit.id_saison }}</span>
+                        - {{ produit.nom_saison }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="row align-items-start">
+        <h3 class="px-0 py-3">{{ annonces|length }} Annonces par le maraîcher</h3>
+        <table class="table table-sm align-middle table-hover ">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
                 <th class="text-center" scope="col">Produit</th>
+                <th class="text-center" scope="col">Point de vente</th>
                 <th class="text-center" scope="col">Date de vente</th>
                 <th class="text-center" scope="col">Quantitée vendue</th>
                 <th class="text-center" scope="col">Prix</th>
                 <th class="text-center" scope="col">Unite</th>
-                <th class="text-end" scope="col">Actions</th>
             </tr>
             </thead>
             <tbody>
             {% for annonce in annonces %}
                 <tr>
                     <td>{{ annonce.id_annonce }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.maraicher_id }}</span> - {{ annonce.raison_sociale }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span> - {{ annonce.nom_produit }}</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span> - {{ annonce.pdv }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span>
+                        - {{ annonce.nom_produit }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.id_point_de_vente }}</span>
+                        - {{ annonce.nom_point_de_vente }}</td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span>
+                        - {{ annonce.date_vente }}
+                    </td>
                     <td class="text-center">
                         {% if annonce.quantite_vendue is not none %}{{ annonce.quantite_vendue }}{% else %}-{% endif %}
                     </td>
                     <td class="text-center">{{ annonce.prix_produit }}€</td>
-                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span> - {{ annonce.nom_unite }}</td>
-                    <td class="text-end">
-                        <a class="btn btn-outline-primary"
-                           href="/annonce/edit?id={{ annonce.id_annonce }}"
-                           role="button"><span class="material-symbols-outlined">edit</span></a>
-                        <a class="btn btn-outline-danger"
-                           href="/annonce/delete?id={{ annonce.id_annonce }}"
-                           role="button"><span class="material-symbols-outlined">delete</span></a>
-                    </td>
+                    <td class="text-center"><span class="text-primary">{{ annonce.unite_id }}</span>
+                        - {{ annonce.nom_unite }}</td>
                 </tr>
             {% endfor %}
             </tbody>

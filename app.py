@@ -46,8 +46,6 @@ def show_annonce():
     maraicher_id = request.args.get('maraicher_id', type=int)
     produit_id = request.args.get('produit_id', type=int)
     point_de_vente_id = request.args.get('point_de_vente_id', type=int)
-    date_debut = request.args.get('date_debut')
-    date_fin = request.args.get('date_fin')
     conditions = []
     params = []
     cursor = get_db().cursor()
@@ -69,12 +67,6 @@ def show_annonce():
     if point_de_vente_id is not None:
         conditions.append("pdv.id_point_de_vente = %s")
         params.append(point_de_vente_id)
-    if date_debut:
-        conditions.append("v.date_vente >= %s")
-        params.append(date_debut)
-    if date_fin:
-        conditions.append("v.date_vente <= %s")
-        params.append(date_fin)
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
     print(conditions)
@@ -260,34 +252,41 @@ def delete_annonce():
 @app.route('/annonce/etat', methods=['GET'])
 def annonce_etat():
     maraicher_id = request.args.get('maraicher_id', type=int)
-    produit_id = request.args.get('produit_id', type=int)
-    date_debut = request.args.get('date_debut')
-    date_fin = request.args.get('date_fin')
-    conditions = []
-    params = []
+    if(maraicher_id == None):
+        maraicher_id = 1
     cursor = get_db().cursor()
-    sql = '''
+    cursor.execute('''
           SELECT *
-          FROM annonce a
-          '''
-    if produit_id is not None:
-        conditions.append("a.produit_id = %s")
-        params.append(produit_id)
-    if maraicher_id is not None:
-        conditions.append("a.maraicher_id = %s")
-        params.append(maraicher_id)
-    if date_debut:
-        conditions.append("v.date_vente >= %s")
-        params.append(date_debut)
-    if date_fin:
-        conditions.append("v.date_vente <= %s")
-        params.append(date_fin)
-    if conditions:
-        sql += " WHERE " + " AND ".join(conditions)
-    print(conditions)
-    print(params)
-    print(sql)
-    cursor.execute(sql, params)
+          FROM maraicher m
+          WHERE id_maraicher = %s;
+          ''', maraicher_id)
+    maraicher = cursor.fetchone()
+    cursor.execute('''
+                   SELECT p.id_produit ,p.nom_produit, s.nom_saison, s.id_saison
+                   FROM produit p
+                    JOIN annonce a ON a.produit_id = p.id_produit
+                    JOIN maraicher m ON m.id_maraicher = a.maraicher_id
+                    JOIN saison s ON s.id_saison = p.saison_id
+                   WHERE m.id_maraicher = %s
+                    GROUP BY p.id_produit
+                   ORDER BY p.nom_produit;
+                   ''', maraicher_id)
+    produits = cursor.fetchall()
+    cursor.execute('''
+                   SELECT a.*,
+                          pdv.nom_point_de_vente,
+                          pdv.id_point_de_vente,
+                          v.date_vente,
+                          p.nom_produit,
+                          u.nom_unite
+                   FROM annonce a
+                            JOIN produit p ON p.id_produit = a.produit_id
+                            JOIN vente v ON v.id_vente = a.vente_id
+                            JOIN point_de_vente pdv ON pdv.id_point_de_vente = v.point_de_vente_id
+                            JOIN unite u ON u.id_unite = a.unite_id
+                            JOIN maraicher m ON m.id_maraicher = a.maraicher_id
+                       WHERE a.maraicher_id = %s;
+                   ''', maraicher_id)
     annonces = cursor.fetchall()
     cursor.execute('''
                    SELECT id_maraicher, raison_sociale
@@ -295,13 +294,7 @@ def annonce_etat():
                    ORDER BY raison_sociale;
                    ''')
     maraichers = cursor.fetchall()
-    cursor.execute('''
-                   SELECT id_produit, nom_produit
-                   FROM produit
-                   ORDER BY nom_produit;
-                   ''')
-    produits = cursor.fetchall()
-    return render_template('/annonce/etat_annonce.html', annonces=annonces, maraichers=maraichers, produits=produits)
+    return render_template('/annonce/etat_annonce.html', selected_maraicher=maraicher, annonces=annonces, maraichers=maraichers, produits=produits)
 
 
 # === PRODUIT === #

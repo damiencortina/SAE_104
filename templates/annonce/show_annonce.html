@@ -12,9 +12,6 @@
 {% endblock header %}
 
 {% block body %}
-    <div class="bg-primary-subtle p-3 border-start border-primary border-3 mb-3">
-        <strong>Note :</strong> la page show et la page état sont fusionnées pour les annonces
-    </div>
     <div class="bg-secondary-subtle p-3 border-start border-secondary border-3 mb-3">
         <strong>Fonctionnement :</strong>
         Une annonce est créée par un maraîcher avant une vente (créneau d'ouverture d'un point de vente).<br>
@@ -108,7 +105,7 @@
                     <td class="text-center"><span class="text-primary">{{ annonce.produit_id }}</span>
                         - {{ annonce.nom_produit }}</td>
                     <td class="text-center"><span class="text-primary">{{ annonce.id_point_de_vente }}</span>
-                        - {{ annonce.nom_point_de_vente }}
+                        - {{ annonce.nom_point_de_vente }}</td>
                     <td class="text-center"><span class="text-primary">{{ annonce.vente_id }}</span>
                         - {{ annonce.date_vente }}
                     </td>
